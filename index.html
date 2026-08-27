@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Text Summarizer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f7f4ef;
+            font-family: "Inter", sans-serif;
+            color: #18324d;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 40px 20px;
+        }
+
+        /* MAIN CONTAINER */
+
+        .app {
+            width: 100%;
+            max-width: 1200px;
+
+            background: #ffffff;
+
+            border-radius: 24px;
+
+            padding: 42px;
+
+            box-shadow:
+                0 20px 60px rgba(18, 63, 115, 0.10);
+
+            border: 1px solid #ebe7df;
+        }
+
+        /* TOP BORDER */
+
+        .top-line {
+            height: 5px;
+
+            background: #123f73;
+
+            border-radius: 10px;
+
+            margin: -42px -42px 38px -42px;
+        }
+
+        /* HEADER */
+
+        .header {
+            text-align: center;
+
+            margin-bottom: 35px;
+        }
+
+        .badge {
+            display: inline-flex;
+
+            align-items: center;
+            gap: 7px;
+
+            background: #edf4fb;
+
+            color: #123f73;
+
+            font-size: 12px;
+            font-weight: 600;
+
+            padding: 7px 13px;
+
+            border-radius: 30px;
+
+            margin-bottom: 14px;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+
+            background: #123f73;
+
+            border-radius: 50%;
+        }
+
+        h1 {
+            font-family: "DM Serif Display", serif;
+
+            font-size: 48px;
+
+            color: #123f73;
+
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #718096;
+
+            font-size: 15px;
+
+            line-height: 1.6;
+        }
+
+        /* WORKSPACE */
+
+        .workspace {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 22px;
+        }
+
+        /* PANELS */
+
+        .panel {
+            background: #faf9f7;
+
+            border: 1px solid #dedad2;
+
+            border-radius: 18px;
+
+            overflow: hidden;
+
+            min-height: 410px;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 18px 20px;
+
+            border-bottom: 1px solid #e4e0d8;
+
+            background: #ffffff;
+        }
+
+        .panel-title {
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            color: #173b61;
+        }
+
+        .icon {
+            width: 30px;
+            height: 30px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: #edf4fb;
+
+            border-radius: 8px;
+
+            font-size: 15px;
+        }
+
+        /* TEXTAREA */
+
+        textarea {
+            flex: 1;
+
+            width: 100%;
+
+            resize: none;
+
+            border: none;
+
+            outline: none;
+
+            background: transparent;
+
+            padding: 22px;
+
+            font-family: "Inter", sans-serif;
+
+            font-size: 15px;
+
+            line-height: 1.7;
+
+            color: #263b50;
+        }
+
+        textarea::placeholder {
+            color: #a2a8ae;
+        }
+
+        /* INPUT FOOTER */
+
+        .input-footer {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 13px 18px;
+
+            border-top: 1px solid #e4e0d8;
+
+            background: #ffffff;
+        }
+
+        .word-count {
+            font-size: 12px;
+
+            color: #89929c;
+        }
+
+        .clear-btn {
+            border: none;
+
+            background: transparent;
+
+            color: #718096;
+
+            font-size: 12px;
+
+            cursor: pointer;
+
+            font-weight: 600;
+        }
+
+        .clear-btn:hover {
+            color: #123f73;
+        }
+
+        /* SUMMARY */
+
+        .summary-content {
+            flex: 1;
+
+            padding: 24px;
+
+            overflow-y: auto;
+
+            font-size: 15px;
+
+            line-height: 1.8;
+
+            color: #40566d;
+        }
+
+        .empty-summary {
+            height: 100%;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            text-align: center;
+
+            color: #9aa3ad;
+        }
+
+        .empty-icon {
+            width: 55px;
+            height: 55px;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            background: #edf4fb;
+
+            border-radius: 15px;
+
+            font-size: 23px;
+
+            margin-bottom: 15px;
+        }
+
+        .empty-summary p {
+            font-size: 14px;
+        }
+
+        /* SUMMARY FOOTER */
+
+        .summary-footer {
+            display: flex;
+
+            justify-content: flex-end;
+
+            gap: 8px;
+
+            padding: 13px 18px;
+
+            border-top: 1px solid #e4e0d8;
+
+            background: #ffffff;
+        }
+
+        .small-btn {
+            border: 1px solid #d9dfe5;
+
+            background: #ffffff;
+
+            color: #4d6277;
+
+            border-radius: 8px;
+
+            padding: 8px 12px;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .small-btn:hover {
+            background: #edf4fb;
+
+            color: #123f73;
+
+            border-color: #b9cce0;
+        }
+
+        /* CONTROLS */
+
+        .controls {
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 14px;
+
+            margin-top: 25px;
+        }
+
+        .length-options {
+            display: flex;
+
+            align-items: center;
+
+            gap: 5px;
+
+            background: #f2f0ec;
+
+            padding: 5px;
+
+            border-radius: 10px;
+        }
+
+        .length-label {
+            font-size: 12px;
+
+            color: #7c8792;
+
+            margin-left: 8px;
+
+            margin-right: 4px;
+        }
+
+        .length-btn {
+            border: none;
+
+            background: transparent;
+
+            padding: 8px 12px;
+
+            border-radius: 7px;
+
+            color: #667789;
+
+            font-size: 12px;
+
+            cursor: pointer;
+
+            font-weight: 600;
+        }
+
+        .length-btn.active {
+            background: #ffffff;
+
+            color: #123f73;
+
+            box-shadow: 0 2px 7px rgba(0,0,0,0.07);
+        }
+
+        /* SUMMARIZE BUTTON */
+
+        .summarize-btn {
+            border: none;
+
+            background: #123f73;
+
+            color: white;
+
+            padding: 14px 30px;
+
+            border-radius: 10px;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            box-shadow: 0 8px 20px rgba(18, 63, 115, 0.22);
+
+            transition: all 0.25s ease;
+        }
+
+        .summarize-btn:hover {
+            background: #0d315b;
+
+            transform: translateY(-2px);
+
+            box-shadow: 0 12px 25px rgba(18, 63, 115, 0.27);
+        }
+
+        .summarize-btn:active {
+            transform: translateY(0);
+        }
+
+        /* LOADING */
+
+        .loading {
+            display: none;
+
+            align-items: center;
+
+            gap: 8px;
+        }
+
+        .loading span {
+            width: 6px;
+            height: 6px;
+
+            background: #ffffff;
+
+            border-radius: 50%;
+
+            animation: bounce 1s infinite;
+        }
+
+        .loading span:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .loading span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes bounce {
+
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 800px) {
+
+            body {
+                padding: 20px 12px;
+            }
+
+            .app {
+                padding: 25px 18px;
+            }
+
+            .top-line {
+                margin: -25px -18px 28px -18px;
+            }
+
+            h1 {
+                font-size: 38px;
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                min-height: 330px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .length-options {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .summarize-btn {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="app">
+
+    <div class="top-line"></div>
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="badge">
+            <span class="badge-dot"></span>
+            AI POWERED
+        </div>
+
+        <h1>Text Summarizer</h1>
+
+        <p class="subtitle">
+            Turn lengthy content into clear, concise insights.
+        </p>
+
+    </div>
+
+
+    <!-- WORKSPACE -->
+
+    <form id="summarization-form">
+
+        <div class="workspace">
+
+
+            <!-- INPUT -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div class="panel-title">
+
+                        <div class="icon">✎</div>
+
+                        Your Content
+
+                    </div>
+
+                </div>
+
+
+                <textarea
+                    id="dialogue"
+                    name="dialogue"
+                    placeholder="Write or paste your content here..."
+                    required
+                ></textarea>
+
+
+                <div class="input-footer">
+
+                    <span
+                        class="word-count"
+                        id="word-count"
+                    >
+                        0 words
+                    </span>
+
+                    <button
+                        type="button"
+                        class="clear-btn"
+                        id="clear-btn"
+                    >
+                        Clear
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- SUMMARY -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div class="panel-title">
+
+                        <div class="icon">✦</div>
+
+                        AI Summary
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="summary-content"
+                    id="summary"
+                >
+
+                    <div class="empty-summary">
+
+                        <div class="empty-icon">
+                            ✨
+                        </div>
+
+                        <p>
+                            Your summary will appear here...
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="summary-footer">
+
+                    <button
+                        type="button"
+                        class="small-btn"
+                        id="copy-btn"
+                    >
+                        Copy
+                    </button>
+
+                    <button
+                        type="button"
+                        class="small-btn"
+                        id="download-btn"
+                    >
+                        Download
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONTROLS -->
+
+        <div class="controls">
+
+
+            <div class="length-options">
+
+                <span class="length-label">
+                    Length
+                </span>
+
+                <button
+                    type="button"
+                    class="length-btn active"
+                >
+                    Short
+                </button>
+
+                <button
+                    type="button"
+                    class="length-btn"
+                >
+                    Medium
+                </button>
+
+                <button
+                    type="button"
+                    class="length-btn"
+                >
+                    Detailed
+                </button>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="summarize-btn"
+                id="summarize-btn"
+            >
+
+                <span id="button-text">
+                    ✨ Summarize
+                </span>
+
+                <span
+                    class="loading"
+                    id="loading"
+                >
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+
+    const form = document.getElementById("summarization-form");
+
+    const dialogue = document.getElementById("dialogue");
+
+    const summary = document.getElementById("summary");
+
+    const wordCount = document.getElementById("word-count");
+
+    const clearBtn = document.getElementById("clear-btn");
+
+    const copyBtn = document.getElementById("copy-btn");
+
+    const downloadBtn = document.getElementById("download-btn");
+
+    const summarizeBtn = document.getElementById("summarize-btn");
+
+    const buttonText = document.getElementById("button-text");
+
+    const loading = document.getElementById("loading");
+
+
+    /* WORD COUNT */
+
+    dialogue.addEventListener("input", function () {
+
+        const text = dialogue.value.trim();
+
+        const words = text
+            ? text.split(/\s+/).length
+            : 0;
+
+        wordCount.textContent =
+            words + (words === 1 ? " word" : " words");
+
+    });
+
+
+    /* CLEAR */
+
+    clearBtn.addEventListener("click", function () {
+
+        dialogue.value = "";
+
+        wordCount.textContent = "0 words";
+
+        summary.innerHTML = `
+            <div class="empty-summary">
+
+                <div class="empty-icon">
+                    ✨
+                </div>
+
+                <p>
+                    Your summary will appear here...
+                </p>
+
+            </div>
+        `;
+
+    });
+
+
+    /* SUMMARY LENGTH */
+
+    const lengthButtons =
+        document.querySelectorAll(".length-btn");
+
+    lengthButtons.forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            lengthButtons.forEach(btn =>
+                btn.classList.remove("active")
+            );
+
+            this.classList.add("active");
+
+        });
+
+    });
+
+
+    /* SUMMARIZE */
+
+    form.addEventListener("submit", async function (e) {
+
+        e.preventDefault();
+
+        const text = dialogue.value.trim();
+
+        if (!text) {
+
+            alert("Please enter some content first.");
+
+            return;
+
+        }
+
+
+        buttonText.style.display = "none";
+
+        loading.style.display = "flex";
+
+        summarizeBtn.disabled = true;
+
+
+        try {
+
+            const response = await fetch("/summarize/", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    dialogue: text
+                })
+
+            });
+
+
+            const data = await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.detail || "Something went wrong."
+                );
+
+            }
+
+
+            summary.innerHTML = `
+                <p>${data.summary}</p>
+            `;
+
+
+        } catch (error) {
+
+            summary.innerHTML = `
+                <div class="empty-summary">
+
+                    <div class="empty-icon">
+                        ⚠️
+                    </div>
+
+                    <p>
+                        ${error.message}
+                    </p>
+
+                </div>
+            `;
+
+        }
+
+
+        buttonText.style.display = "inline";
+
+        loading.style.display = "none";
+
+        summarizeBtn.disabled = false;
+
+    });
+
+
+    /* COPY */
+
+    copyBtn.addEventListener("click", async function () {
+
+        const text = summary.innerText.trim();
+
+        if (!text || text.includes("Your summary will appear here")) {
+
+            return;
+
+        }
+
+        try {
+
+            await navigator.clipboard.writeText(text);
+
+            copyBtn.textContent = "Copied!";
+
+            setTimeout(() => {
+
+                copyBtn.textContent = "Copy";
+
+            }, 1500);
+
+        } catch {
+
+            alert("Unable to copy the summary.");
+
+        }
+
+    });
+
+
+    /* DOWNLOAD */
+
+    downloadBtn.addEventListener("click", function () {
+
+        const text = summary.innerText.trim();
+
+        if (!text || text.includes("Your summary will appear here")) {
+
+            return;
+
+        }
+
+
+        const blob = new Blob(
+            [text],
+            { type: "text/plain" }
+        );
+
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+
+        a.href = url;
+
+        a.download = "summary.txt";
+
+        a.click();
+
+        URL.revokeObjectURL(url);
+
+    });
+
+</script>
+
+</body>
+</html>
+
+
